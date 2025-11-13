@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banco Simulado</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 10px;
+    }
+    main {
+      max-width: 600px;
+      margin: 20px auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label, input, select, button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    button {
+      background-color: #003366;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .cuenta {
+      background-color: #eef;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  
+  <header>
+    <h1>Banco Simulado</h1>
+  </header>
+
+  <main>
+    <h2>Crear Usuario</h2>
+    <label for="">Nombre</label>
+    <input type="text" id="nombreUsuario" value="">
+    <label for="">ID</label>
+    <input type="text" id="idUsuario" value="" >
+    <button onclick="crearUsuario()">Crear Usuario</button>
+
+    <h2>Saldo de tu cuenta</h2>
+    <label for="">ID Usuario:</label>
+    <input type="text" id="idCuenta" value="" >
+    <label for="">Saldo Inicial:</label>
+    <input type="number" id="saldoInicial" value="" >
+    <button onclick="saldoCuenta()">Crear Cuenta</button>
+
+    <h2>Operaciones</h2>
+    <label for="">ID Cuenta:</label>
+
+    <input type="text" id="idOperacion" value="" >
+    <label for="">Monto:</label>
+    <input type="number" id="monto" value="" >
+    <select id="tipoOperacion">
+      <option value="deposito">Depósito</option>
+      <option value="retiro">Retiro</option>
+    </select>
+    <button onclick="operarCuenta()">Realizar Operación</button>
+
+    <h2>Cuentas</h2>
+    <div id="listaCuentas"></div>
+  </main>
+
+  <script>
+    class Usuario {
+      constructor(nombre, id) {
+        this.nombre = nombre;
+        this.id = id;
+      }
+    }
+
+    class Cuenta {
+      constructor(id, saldo) {
+        this.id = id;
+        this.saldo = saldo;
+      }
+      depositar(monto) {
+        this.saldo = this.saldo + monto;
+      }
+      retirar(monto) {
+        if (this.saldo >= monto) {
+          this.saldo = this.saldo - monto;
+        } else {
+          alert('Saldo insuficiente');
+        }
+      }
+    }
+
+    class Banco {
+      constructor() {
+        this.usuarios = [];
+        this.cuentas = [];
+      }
+
+      agregarUsuario(usuario) {
+        this.usuarios.push(usuario);
+      }
+
+      agregarCuenta(cuenta) {
+        this.cuentas.push(cuenta);
+      }
+
+      buscarCuenta(id) {
+        return this.cuentas.find(function(c) {
+          return c.id === id;
+        });
+      }
+    }
+
+    const banco = new Banco();
+
+    function crearUsuario() {
+      var nombre = document.getElementById("nombreUsuario").value;
+      var id = document.getElementById("idUsuario").value;
+      var usuario = new Usuario(nombre, id);
+      banco.agregarUsuario(usuario);
+      alert('Usuario creado correctamente');
+
+      document.getElementById("nombreUsuario").value = "";
+      document.getElementById("idUsuario").value = "";
+    }
+
+    function saldoCuenta() {
+      var id = document.getElementById("idCuenta").value;
+      var saldo = parseFloat(document.getElementById("saldoInicial").value) || 0;
+      var cuenta = new Cuenta(id, saldo);
+      banco.agregarCuenta(cuenta);
+      mostrarCuentas();
+      alert("Cuenta creada");
+      
+      document.getElementById("idCuenta").value = "";
+      document.getElementById("saldoInicial").value = "";
+    }
+
+    function operarCuenta() {
+      var id = document.getElementById("idOperacion").value;
+      var monto = parseFloat(document.getElementById("monto").value);
+      var tipo = document.getElementById("tipoOperacion").value;
+      var cuenta = banco.buscarCuenta(id);
+
+      if (cuenta) {
+        if (tipo === 'deposito') {
+          cuenta.depositar(monto);
+        } else if (tipo === 'retiro') {
+          cuenta.retirar(monto);
+        }
+        mostrarCuentas();
+        
+        document.getElementById("idOperacion").value = "";
+        document.getElementById("monto").value = "";
+        document.getElementById("tipoOperacion").value = "deposito";
+      } else {
+        alert('Cuenta no encontrada');
+      }
+    }
+
+    function mostrarCuentas() {
+      var contenedor = document.getElementById("listaCuentas");
+      contenedor.innerHTML = '';
+      
+      for (var i = 0; i < banco.cuentas.length; i++) {
+        var cuenta = banco.cuentas[i];
+        var div = document.createElement('div');
+        div.className = 'cuenta';
+        div.textContent = 'Cuenta: ' + cuenta.id + ' - Saldo: $' + cuenta.saldo;
+        contenedor.appendChild(div);
+      }
+    }
+  </script>
+</body>
+</html>
